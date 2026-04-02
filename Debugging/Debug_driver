@@ -1,0 +1,37 @@
+STEP 1: Verify kernel config (MOST IMPORTANT)
+================================================
+Command: grep BMP180 output/build/linux-*/.config
+Expected:
+	CONFIG_BMP180_CUSTOM=y
+	❌ If empty
+	👉 Driver NOT included → stop and fix linux-menuconfig
+
+STEP 2: Verify driver source is present
+================================================
+Command: ls output/build/linux-*/drivers/misc/ | grep bmp180
+Expected:
+	bmp180.c
+	❌ If missing
+
+Your driver is not in the kernel source used by Buildroot
+
+STEP 3: Verify object file compiled
+========================================
+Command: find output/build/linux-*/ -name "bmp180.o"
+Expected:
+	.../drivers/misc/bmp180.o
+	❌ If missing
+	Makefile issue OR config not applied
+
+STEP 4: Verify driver linked into kernel
+====================================================
+Since you used =y (built-in):
+find output/build/linux-*/ -name "vmlinux"
+Then:
+nm output/build/linux-*/vmlinux | grep bmp180
+Expected:
+		bmp180_probe
+		bmp180_driver
+		❌ If not found
+
+		👉 Driver not compiled into kernel

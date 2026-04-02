@@ -1,0 +1,44 @@
+STEP 1: Check if driver actually loaded
+========================================
+Command: dmesg | grep -i bmp
+Expected : BMP180 driver loaded and BMP180 probe called
+
+STEP 2: Confirm I2C hardware
+============================
+Command : i2cdetect -y 2
+Expected : 77
+
+STEP 3: Check kernel created device
+=====================================
+Command : ls /sys/bus/i2c/devices/
+Expected : 2-0077
+
+STEP 4: Check driver exists
+============================
+Command : ls /sys/bus/i2c/drivers/
+Expected : bmp180_custom
+
+STEP 5: Check binding (CRITICAL)
+=================================
+Command : ls /sys/bus/i2c/drivers/bmp180_custom/
+Expected : 2-0077
+	   bind
+           unbind
+
+ STEP 6: Check sysfs interface
+ ==============================
+ Command :  ls /sys/bus/i2c/devices/2-0077/
+ Expected:
+ 	   temp
+ 	   pressure
+
+STEP 7: Read data
+===================
+Command : cat /sys/bus/i2c/devices/2-0077/temp
+	: cat /sys/bus/i2c/devices/2-0077/pressure
+
+Expected : 250     → 25.0°C
+	 : 101325  → pressure
+
+
+ 
